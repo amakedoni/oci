@@ -1,184 +1,189 @@
-
-#include <errno.h>
-#include <fcntl.h>
-#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/wait.h>
-#include <unistd.h>
-
-enum { DIVISION_BY_ZERO = 2 };
-
-static int fail(const char *message) {
-    perror(message);
-    return 1;
-}
-
-static int divide_line(char *line, int output) {
-    char *number = strtok(line, " \t\n\r");
-
-    if (number == NULL) {
-        return 0;
-    }
-
-    float result = strtof(number, NULL);
-
-    while ((number = strtok(NULL, " \t\n\r")) != NULL) {
-        float divisor = strtof(number, NULL);
-
-        if (divisor == 0) {
-            return DIVISION_BY_ZERO;
-        }
-
-        result /= divisor;
-    }
-
-    if (dprintf(output, "%g\n", result) < 0) {
-        return fail("Ошибка записи");
-    }
-
-    return 0;
-}
-
-static int process_line(int fd, char *input, size_t length, int output) {
-    if (length > INT64_MAX) {
-        fprintf(stderr, "Слишком длинная строка\n");
-        return 1;
-    }
-
-    if (ftruncate(fd, length) == -1) {
-        return fail("Ошибка ftruncate");
-    }
-
-    char *line = mmap(NULL, length, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-
-    if (line == MAP_FAILED) {
-        return fail("Ошибка mmap");
-    }
-
-    memcpy(line, input, length);
-
-    pid_t pid = fork();
-    int result = 1;
-
-    if (pid == 0) {
-        printf("PID дочернего процесса: %d\n", (int)getpid());
-
-        if (fflush(stdout) == EOF) {
-            result = fail("Ошибка fflush");
-        } else {
-            result = divide_line(line, output);
-        }
-    } else if (pid == -1) {
-        perror("Ошибка fork");
-    } else {
-        int status;
-        pid_t waited;
-
-        do {
-            waited = waitpid(pid, &status, 0);
-        } while (waited == -1 && errno == EINTR);
-
-        if (waited == -1) {
-            perror("Ошибка waitpid");
-        } else if (WIFEXITED(status) != 0) {
-            result = WEXITSTATUS(status);
-        } else {
-            fprintf(stderr, "Ошибка дочернего процесса\n");
-        }
-    }
-
-    if (munmap(line, length) == -1) {
-        result = fail("Ошибка munmap");
-    }
-
-    if (pid == 0) {
-        _exit(result);
-    }
-
-    return result;
-}
+#include <errno.h>
 
 int main(void) {
-    char *input = NULL;
-    size_t capacity = 0;
-    int output = -1;
+    char *filename = NULL, *line = NULL;
+    size_t filename_size = 0, line_size = 0;
     int error = 1;
-    FILE *temp = NULL;
+    pid_t pid = -1;
 
-    printf("PID родительского процесса: %d\n", (int)getpid());
-    printf("Введите имя файла:\n");
+    // Ввод имени файла
+    printf("PID родителя: %d\nВведите имя файла:\n", (int)getpid());
 
-    if (getline(&input, &capacity, stdin) == -1) {
+    ssize_t length = getline(&filename, &filename_size, stdin);
+
+    if (length == -1) {
         fprintf(stderr, "Ошибка ввода имени файла\n");
         goto cleanup;
     }
 
-    input[strcspn(input, "\n")] = '\0';
-
-    output = open(input, O_WRONLY | O_CREAT | O_TRUNC, 0666);
-
-    if (output == -1) {
-        goto failed;
+    if (filename[length - 1] == '\n') {
+        filename[length - 1] = '\0';
+        length--;
     }
 
-    temp = tmpfile();
+    if (length == 0 || length > 255) {
+        fprintf(stderr, "Недопустимая длина имени файла\n");
+        goto cleanup;
+    }
+
+    // Ввод строки чисел
+    printf("Введите числа:\n");
+    ssize_t count = getline(&line, &line_size, stdin);
+
+    if (count == -1) {
+        fprintf(stderr, "Ошибка ввода чисел\n");
+        goto cleanup;
+    }
+
+    // Создание временного файла
+    FILE *temp = tmpfile();
 
     if (temp == NULL) {
-        goto failed;
+        perror("Ошибка tmpfile");
+        goto cleanup;
     }
 
     int fd = fileno(temp);
 
     if (fd == -1) {
-        goto failed;
+        perror("Ошибка fileno");
+        goto close_temp;
     }
 
-    printf("Введите числа:\n");
+    // Установка размера файла
+    size_t size = (size_t)count;
+
+    if (ftruncate(fd, count) == -1) {
+        perror("Ошибка ftruncate");
+        goto close_temp;
+    }
+
+    // Отображение файла в память
+    char *memory = mmap(NULL, size,
+        PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+
+    if (memory == MAP_FAILED) {
+        perror("Ошибка mmap");
+        goto close_temp;
+    }
+
+    memcpy(memory, line, size);
 
     if (fflush(stdout) == EOF) {
-        goto failed;
+        perror("Ошибка fflush");
+        goto unmap;
     }
 
-    error = 0;
-    ssize_t length;
+    // Создание дочернего процесса
+    pid = fork();
 
-    while ((length = getline(&input, &capacity, stdin)) != -1) {
-        int status = process_line(fd, input, (size_t)length + 1, output);
+    if (pid == -1) {
+        perror("Ошибка fork");
+        goto unmap;
+    }
 
-        if (status == DIVISION_BY_ZERO) {
-            printf("Ошибка: деление на ноль\n");
-            break;
+    if (pid == 0) {
+        fprintf(stderr, "PID ребёнка: %d\n", (int)getpid());
+
+        FILE *input = fmemopen(memory, size, "r");
+
+        if (input == NULL) {
+            perror("Ошибка fmemopen");
+            goto unmap;
         }
 
-        if (status != 0) {
+        // Последовательное деление
+        float result, number;
+        char answer = '0';
+        int scanned;
+
+        if (fscanf(input, "%f", &result) != 1) {
+            fprintf(stderr, "Ошибка ввода чисел\n");
+        } else {
+            while ((scanned = fscanf(input, "%f", &number)) == 1) {
+                if (number == 0)
+                    answer = '1';
+
+                if (answer == '0')
+                    result = result / number;
+            }
+
+            if (scanned != EOF || ferror(input) != 0) {
+                fprintf(stderr, "Ошибка чтения чисел\n");
+            } else {
+                FILE *file = fopen(filename, "w");
+
+                if (file == NULL) {
+                    perror("Ошибка fopen");
+                } else {
+                    error = 0;
+
+                    if (answer == '0' && fprintf(file, "%g\n", result) < 0) {
+                        perror("Ошибка записи");
+                        error = 1;
+                    }
+
+                    if (fclose(file) == EOF) {
+                        perror("Ошибка fclose");
+                        error = 1;
+                    }
+                }
+            }
+        }
+
+        if (fclose(input) == EOF) {
+            perror("Ошибка fclose");
             error = 1;
-            break;
+        }
+
+        // Передача ответа родителю
+        memory[0] = answer;
+
+    } else {
+        // Ожидание завершения ребёнка
+        int status;
+        pid_t finished;
+
+        do {
+            finished = waitpid(pid, &status, 0);
+        } while (finished == -1 && errno == EINTR);
+
+        if (finished == -1) {
+            perror("Ошибка waitpid");
+        } else if (status != 0) {
+            fprintf(stderr, "Ошибка дочернего процесса\n");
+        } else {
+            if (memory[0] == '1')
+                printf("Ошибка: деление на ноль\n");
+
+            error = 0;
         }
     }
 
-    if (length == -1 && feof(stdin) == 0) {
-        goto failed;
+unmap:
+    if (munmap(memory, size) == -1) {
+        perror("Ошибка munmap");
+        error = 1;
     }
 
-    printf("Родительский процесс завершён\n");
-    goto cleanup;
-
-failed:
-    error = fail("Системная ошибка");
+close_temp:
+    if (fclose(temp) == EOF) {
+        perror("Ошибка fclose");
+        error = 1;
+    }
 
 cleanup:
-    free(input);
+    free(filename);
+    free(line);
 
-    if (temp != NULL && fclose(temp) == EOF) {
-        error = fail("Ошибка fclose");
-    }
-
-    if (output != -1 && close(output) == -1) {
-        error = fail("Ошибка close");
-    }
+    if (pid == 0)
+        _exit(error);
 
     return error;
 }
