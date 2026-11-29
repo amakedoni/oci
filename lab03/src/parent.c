@@ -13,12 +13,15 @@ int main(int argc, char *argv[]) {
     }
 
     int t = atoi(argv[2]);
-    int n, k;
+		int n, k;
 
-    if (t <= 0) {
-        printf("Некорректное количество потоков\n");
-        return 1;
-    }
+		char text[12];
+		snprintf(text, sizeof(text), "%d", t);
+
+		if (t <= 0 || strcmp(argv[2], text) != 0) {
+				printf("Некорректное количество потоков\n");
+				return 1;
+		}
 
     printf("Введите количество точек: ");
     if (scanf("%d", &n) != 1 || n <= 0)
