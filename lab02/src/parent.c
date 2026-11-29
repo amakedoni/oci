@@ -2,162 +2,172 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <sys/wait.h>
-#include <string.h>
 #include <signal.h>
 #include <errno.h>
 
-int close_fd(int fd) {
-    if (close(fd) == -1) {
-        perror("Ошибка close");
-        return 1;
-    }
-    return 0;
-}
-
-int send_line(int fd, char *line, size_t len) {
-    while (len > 0) {
-        ssize_t n = write(fd, line, len);
-
-        if (n == -1 && errno == EINTR) {
-            continue;
-        }
-
-        if (n <= 0) {
-            perror("Ошибка write");
-            return 1;
-        }
-
-        line += n;
-        len -= n;
-    }
-    return 0;
-}
-
 int main(void) {
-    int p1[2], p2[2], status;
-    int error = 0;
+    char *filename = NULL;
+    size_t filename_size = 0;
 
-    char filename[256];
-    char *line = NULL;
-    size_t size = 0;
-
-    printf("PID родительского процесса: %d\n", (int)getpid());
+    printf("PID родителя: %d\n", (int)getpid());
     printf("Введите имя файла:\n");
 
-    if (fgets(filename, sizeof(filename), stdin) == NULL) {
+    // Ввод имени файла
+    ssize_t length = getline(&filename, &filename_size, stdin);
+
+    if (length == -1) {
         fprintf(stderr, "Ошибка ввода имени файла\n");
+        free(filename);
         return 1;
     }
 
-    if (strchr(filename, '\n') == NULL) {
-        fprintf(stderr, "Слишком длинное или неполное имя файла\n");
+    // Удаление переноса строки
+    if (filename[length - 1] == '\n') {
+        filename[length - 1] = '\0';
+        length--;
+    }
+
+    // Проверка длины имени файла
+    if (length == 0 || length > 255) {
+        fprintf(stderr, "Недопустимая длина имени файла\n");
+        free(filename);
         return 1;
     }
 
-    filename[strcspn(filename, "\n")] = '\0';
+    // Ввод одной строки чисел
+    char *line = NULL;
+    size_t line_size = 0;
 
+    printf("Введите числа:\n");
+
+    ssize_t count = getline(&line, &line_size, stdin);
+
+    if (count == -1) {
+        fprintf(stderr, "Ошибка ввода чисел\n");
+        free(filename);
+        free(line);
+        return 1;
+    }
+
+    // Игнорирование SIGPIPE
     if (signal(SIGPIPE, SIG_IGN) == SIG_ERR) {
         perror("Ошибка signal");
+        free(filename);
+        free(line);
         return 1;
     }
 
-    if (pipe(p1) == -1) {
+    // Создание каналов
+    int p1[2], p2[2];
+
+    if (pipe(p1) == -1 || pipe(p2) == -1) {
         perror("Ошибка pipe");
+        free(filename);
+        free(line);
         return 1;
     }
 
-    if (pipe(p2) == -1) {
-        perror("Ошибка pipe");
-        close_fd(p1[0]);
-        close_fd(p1[1]);
-        return 1;
-    }
-
+    // Создание дочернего процесса
     pid_t pid = fork();
 
     if (pid == -1) {
         perror("Ошибка fork");
-        close_fd(p1[0]);
-        close_fd(p1[1]);
-        close_fd(p2[0]);
-        close_fd(p2[1]);
+        free(filename);
+        free(line);
         return 1;
     }
 
+    // Настройка дочернего процесса
     if (pid == 0) {
-        if ((close_fd(p1[1]) | close_fd(p2[0])) == 1) {
+        if (close(p1[1]) == -1 || close(p2[0]) == -1 ||
+            dup2(p1[0], STDIN_FILENO) == -1 ||
+            dup2(p2[1], STDOUT_FILENO) == -1 ||
+            close(p1[0]) == -1 || close(p2[1]) == -1) {
+            perror("Ошибка настройки каналов");
             _exit(1);
         }
 
-        if (dup2(p1[0], STDIN_FILENO) == -1 ||
-            dup2(p2[1], STDOUT_FILENO) == -1) {
-            perror("Ошибка dup2");
-            _exit(1);
-        }
+        execl("./child", "child", filename, (char *)NULL);
 
-        if ((close_fd(p1[0]) | close_fd(p2[1])) == 1) {
-            _exit(1);
-        }
-
-        execl("./child", "child", filename, NULL);
         perror("Ошибка execl");
         _exit(1);
     }
 
-    error |= close_fd(p1[0]);
-    error |= close_fd(p2[1]);
+    free(filename);
 
-    printf("Введите числа:\n");
+    // Закрытие ненужных концов каналов
+    int error = 0;
 
-    ssize_t len = 0;
-
-    while (error == 0 && (len = getline(&line, &size, stdin)) != -1) {
-        if (send_line(p1[1], line, len) == 1 ||
-            (line[len - 1] != '\n' && send_line(p1[1], "\n", 1) == 1)) {
-            error = 1;
-            break;
-        }
-
-        char answer;
-        ssize_t n;
-
-        do {
-            n = read(p2[0], &answer, 1);
-        } while (n == -1 && errno == EINTR);
-
-        if (n != 1) {
-            if (n == -1) {
-                perror("Ошибка read");
-            } else {
-                fprintf(stderr, "Дочерний процесс завершился\n");
-            }
-
-            error = 1;
-            break;
-        }
-
-        if (answer == '1') {
-            printf("Ошибка: деление на ноль\n");
-            break;
-        }
-    }
-
-    if (error == 0 && len == -1 && feof(stdin) == 0) {
-        perror("Ошибка getline");
+    if (close(p1[0]) == -1) {
+        perror("Ошибка close");
         error = 1;
     }
 
-    free(line);
-    error |= close_fd(p1[1]);
-    error |= close_fd(p2[0]);
+    if (close(p2[1]) == -1) {
+        perror("Ошибка close");
+        error = 1;
+    }
 
-    pid_t result;
+    // Передача строки ребёнку
+    ssize_t sent = 0;
+
+    while (error == 0 && sent < count) {
+        ssize_t n = write(p1[1], line + sent, count - sent);
+
+        if (n == -1 && errno == EINTR)
+            continue;
+
+        if (n <= 0) {
+            perror("Ошибка write");
+            error = 1;
+            break;
+        }
+
+        sent += n;
+    }
+
+    free(line);
+
+    // Закрытие первого канала
+    if (close(p1[1]) == -1) {
+        perror("Ошибка close");
+        error = 1;
+    }
+
+    // Получение ответа ребёнка
+    char answer;
+    ssize_t n;
 
     do {
-        result = waitpid(pid, &status, 0);
-    } while (result == -1 && errno == EINTR);
+        n = read(p2[0], &answer, 1);
+    } while (n == -1 && errno == EINTR);
 
-    if (result == -1) {
+    if (n == 1) {
+        if (answer == '1')
+            printf("Ошибка: деление на ноль\n");
+    } else {
+        if (n == -1)
+            perror("Ошибка read");
+        else
+            fprintf(stderr, "Ребёнок не отправил ответ\n");
+
+        error = 1;
+    }
+
+    if (close(p2[0]) == -1) {
+        perror("Ошибка close");
+        error = 1;
+    }
+
+    // Ожидание завершения ребёнка
+    int status;
+    pid_t finished;
+
+    do {
+        finished = waitpid(pid, &status, 0);
+    } while (finished == -1 && errno == EINTR);
+
+    if (finished == -1) {
         perror("Ошибка waitpid");
         return 1;
     }
@@ -166,8 +176,6 @@ int main(void) {
         fprintf(stderr, "Ошибка дочернего процесса\n");
         return 1;
     }
-
-    printf("Родительский процесс завершён\n");
 
     return error;
 }

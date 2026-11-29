@@ -1,90 +1,77 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include <unistd.h>
-#include <string.h>
 #include <errno.h>
 
 int main(int argc, char *argv[]) {
+    // Проверка аргументов
     if (argc != 2) {
         fprintf(stderr, "Не указано имя файла\n");
         return 1;
     }
 
-    fprintf(stderr, "PID дочернего процесса: %d\n", (int)getpid());
+    fprintf(stderr, "PID ребёнка: %d\n", (int)getpid());
 
-    FILE *file = fopen(argv[1], "w");
+    // Чтение первого числа
+    float result, number;
 
-    if (file == NULL) {
-        perror("Ошибка открытия файла");
+    if (fscanf(stdin, "%f", &result) != 1) {
+        fprintf(stderr, "Ошибка ввода чисел\n");
         return 1;
     }
 
-    char *line = NULL;
-    size_t size = 0;
+    // Последовательное деление
+    char answer = '0';
+    int scanned;
+
+    while ((scanned = fscanf(stdin, "%f", &number)) == 1) {
+        if (number == 0)
+            answer = '1';
+
+        if (answer == '0')
+            result = result / number;
+    }
+
+    // Проверка ошибок чтения
+    if (scanned != EOF || ferror(stdin) != 0) {
+        fprintf(stderr, "Ошибка чтения чисел\n");
+        return 1;
+    }
+
+    // Открытие выходного файла
+    FILE *file = fopen(argv[1], "w");
+
+    if (file == NULL) {
+        perror("Ошибка fopen");
+        return 1;
+    }
+
+    // Запись результата
     int error = 0;
 
-    while (getline(&line, &size, stdin) != -1) {
-        char *token = strtok(line, " \t\n\r");
-        char answer = '0';
-
-        if (token != NULL) {
-            float result = strtof(token, NULL);
-
-            token = strtok(NULL, " \t\n\r");
-
-            while (token != NULL) {
-                float number = strtof(token, NULL);
-
-                if (number == 0) {
-                    answer = '1';
-                    break;
-                }
-
-                result /= number;
-
-                token = strtok(NULL, " \t\n\r");
-            }
-
-            if (answer == '0') {
-                if (fprintf(file, "%g\n", result) < 0 ||
-                    fflush(file) == EOF) {
-                    perror("Ошибка записи в файл");
-                    error = 1;
-                    break;
-                }
-            }
-        }
-
-        ssize_t n;
-
-        do {
-            n = write(STDOUT_FILENO, &answer, 1);
-        } while (n == -1 && errno == EINTR);
-
-        if (n != 1) {
-            perror("Ошибка write");
-            error = 1;
-            break;
-        }
-
-        if (answer == '1') {
-            break;
-        }
-    }
-
-    if (ferror(stdin) != 0) {
-        perror("Ошибка getline");
+    if (answer == '0' && fprintf(file, "%g\n", result) < 0) {
+        perror("Ошибка записи");
         error = 1;
     }
-
-    free(line);
 
     if (fclose(file) == EOF) {
-        perror("Ошибка закрытия файла");
+        perror("Ошибка fclose");
         error = 1;
     }
 
-    fprintf(stderr, "Дочерний процесс завершён\n");
+    if (error != 0)
+        return 1;
 
-    return error;
+    // Отправка ответа родителю
+    ssize_t n;
+
+    do {
+        n = write(STDOUT_FILENO, &answer, 1);
+    } while (n == -1 && errno == EINTR);
+
+    if (n != 1) {
+        perror("Ошибка write");
+        return 1;
+    }
+
+    return 0;
 }
