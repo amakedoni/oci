@@ -1,8 +1,6 @@
-#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <pthread.h>
-#include <unistd.h>
 #include <string.h>
 #include <time.h>
 
@@ -13,17 +11,10 @@ typedef struct {
     int start;
     int end;
     int k;
-    int show_tid;
 } Data;
 
 void *worker(void *arg) {
     Data *d = arg;
-
-    if (d->show_tid != 0) {
-        uint64_t tid = 0;
-        pthread_threadid_np(NULL, &tid);
-        printf("PID процесса: %d, TID потока: %" PRIu64 "\n", getpid(), tid);
-    }
 
     for (int i = d->start; i < d->end; i++) {
         double min = 0;
@@ -81,7 +72,7 @@ int kmeans(double points[][2], int n, int k, int t) {
                 points, centers, labels,
                 (int)((long long)n * i / t),
                 (int)((long long)n * (i + 1) / t),
-                k, iter == 0
+                k
             };
         }
 

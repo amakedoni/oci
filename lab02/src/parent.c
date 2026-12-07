@@ -58,24 +58,41 @@ int main(void) {
     }
 
     // Создание каналов
-    int p1[2], p2[2];
+		int p1[2], p2[2];
 
-    if (pipe(p1) == -1 || pipe(p2) == -1) {
-        perror("Ошибка pipe");
-        free(filename);
-        free(line);
-        return 1;
-    }
+		if (pipe(p1) == -1) {
+			perror("Ошибка создания первого канала");
+			free(filename);
+			free(line);
+			return 1;
+		}
 
-    // Создание дочернего процесса
-    pid_t pid = fork();
+		if (pipe(p2) == -1) {
+			perror("Ошибка создания второго канала");
 
-    if (pid == -1) {
-        perror("Ошибка fork");
-        free(filename);
-        free(line);
-        return 1;
-    }
+			close(p1[0]);
+			close(p1[1]);
+
+			free(filename);
+			free(line);
+			return 1;
+		}
+
+		// Создание дочернего процесса
+		pid_t pid = fork();
+
+		if (pid == -1) {
+			perror("Ошибка fork");
+
+			close(p1[0]);
+			close(p1[1]);
+			close(p2[0]);
+			close(p2[1]);
+
+			free(filename);
+			free(line);
+			return 1;
+		}
 
     // Настройка дочернего процесса
     if (pid == 0) {

@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -13,15 +12,15 @@ int main(int argc, char *argv[]) {
     }
 
     int t = atoi(argv[2]);
-		int n, k;
+    int n, k;
 
-		char text[12];
-		snprintf(text, sizeof(text), "%d", t);
+    char text[12];
+    snprintf(text, sizeof(text), "%d", t);
 
-		if (t <= 0 || strcmp(argv[2], text) != 0) {
-				printf("Некорректное количество потоков\n");
-				return 1;
-		}
+    if (t <= 0 || strcmp(argv[2], text) != 0) {
+        printf("Некорректное количество потоков\n");
+        return 1;
+    }
 
     printf("Введите количество точек: ");
     if (scanf("%d", &n) != 1 || n <= 0)

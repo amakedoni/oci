@@ -80,56 +80,72 @@ int main(void) {
 
     if (pid == 0) {
         fprintf(stderr, "PID ребёнка: %d\n", (int)getpid());
+
         FILE *input = fmemopen(memory, size, "r");
         if (input == NULL) {
             perror("Ошибка fmemopen");
             goto unmap;
         }
 
-        // Последовательное деление
+        // Чтение первого числа
         float result, number;
-        char answer = '0';
         int scanned;
 
         if (fscanf(input, "%f", &result) != 1) {
             fprintf(stderr, "Ошибка ввода чисел\n");
-        } else {
-            while ((scanned = fscanf(input, "%f", &number)) == 1) {
-                if (number == 0)
-                    answer = '1';
-                if (answer == '0')
-                    result = result / number;
-            }
-
-            if (scanned != EOF || ferror(input) != 0) {
-                fprintf(stderr, "Ошибка чтения чисел\n");
-            } else {
-                FILE *file = fopen(filename, "w");
-                if (file == NULL) {
-                    perror("Ошибка fopen");
-                } else {
-                    error = 0;
-                    if (answer == '0' && fprintf(file, "%g\n", result) < 0) {
-                        perror("Ошибка записи");
-                        error = 1;
-                    }
-                    if (fclose(file) == EOF) {
-                        perror("Ошибка fclose");
-                        error = 1;
-                    }
-                }
-            }
+            goto close_input;
         }
 
+        // Последовательное деление
+        while ((scanned = fscanf(input, "%f", &number)) == 1) {
+            if (number == 0) {
+                memory[0] = '1';
+                error = 0;
+                goto close_input;
+            }
+
+            result = result / number;
+        }
+
+        // Проверка ошибок чтения
+        if (scanned != EOF || ferror(input) != 0) {
+            fprintf(stderr, "Ошибка чтения чисел\n");
+            goto close_input;
+        }
+
+        // Открытие выходного файла
+        FILE *file = fopen(filename, "w");
+        if (file == NULL) {
+            perror("Ошибка fopen");
+            goto close_input;
+        }
+
+        // Запись результата
+        error = 0;
+
+        if (fprintf(file, "%g\n", result) < 0) {
+            perror("Ошибка записи");
+            error = 1;
+        }
+
+        if (fclose(file) == EOF) {
+            perror("Ошибка fclose");
+            error = 1;
+        }
+
+        memory[0] = '0';
+
+    close_input:
         if (fclose(input) == EOF) {
             perror("Ошибка fclose");
             error = 1;
         }
-        memory[0] = answer;
+
     } else {
         // Ожидание ребёнка и получение ответа
         int status;
         pid_t finished;
+
         do {
             finished = waitpid(pid, &status, 0);
         } while (finished == -1 && errno == EINTR);
@@ -141,6 +157,7 @@ int main(void) {
         } else {
             if (memory[0] == '1')
                 printf("Ошибка: деление на ноль\n");
+
             error = 0;
         }
     }
@@ -150,15 +167,19 @@ unmap:
         perror("Ошибка munmap");
         error = 1;
     }
+
 close_temp:
     if (fclose(temp) == EOF) {
         perror("Ошибка fclose");
         error = 1;
     }
+
 cleanup:
     free(filename);
     free(line);
+
     if (pid == 0)
         _exit(error);
+
     return error;
 }
