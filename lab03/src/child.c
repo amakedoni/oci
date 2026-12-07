@@ -64,27 +64,24 @@ int kmeans(double points[][2], int n, int k, int t) {
         goto cleanup;
     }
 
+    for (int i = 0; i < t; i++) {
+        data[i].points = points;
+        data[i].centers = centers;
+        data[i].labels = labels;
+        data[i].start = (long long)n * i / t;
+        data[i].end = (long long)n * (i + 1) / t;
+        data[i].k = k;
+    }
+
     for (int iter = 0; iter < 100; iter++) {
         int created = 0;
 
-        for (int i = 0; i < t; i++) {
-            data[i] = (Data){
-                points, centers, labels,
-                (int)((long long)n * i / t),
-                (int)((long long)n * (i + 1) / t),
-                k
-            };
-        }
-
-        for (int i = 0; i < t - 1; i++) {
-            int err = pthread_create(
-                &threads[i], NULL, worker, &data[i]
-            );
+        while (created < t - 1) {
+            int err = pthread_create(&threads[created], NULL,
+                                     worker, &data[created]);
 
             if (err != 0) {
-                fprintf(stderr,
-                        "Ошибка создания потока: %s\n",
-                        strerror(err));
+                fprintf(stderr, "Ошибка создания потока: %s\n", strerror(err));
                 break;
             }
 
@@ -98,9 +95,7 @@ int kmeans(double points[][2], int n, int k, int t) {
             int err = pthread_join(threads[i], NULL);
 
             if (err != 0) {
-                fprintf(stderr,
-                        "Ошибка ожидания потока: %s\n",
-                        strerror(err));
+                fprintf(stderr, "Ошибка ожидания потока: %s\n", strerror(err));
                 exit(1);
             }
         }
