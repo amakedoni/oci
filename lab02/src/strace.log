@@ -1,43 +1,43 @@
-600   execve("./parent", ["./parent"], 0xffffd5b0ced8 /* 8 vars */) = 0
-600   brk(NULL)                         = 0xaaaab0233000
-600   mmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0xffffab517000
+600   execve("./parent", ["./parent"], 0xfffffeb23ad8 /* 8 vars */) = 0
+600   brk(NULL)                         = 0xaaaaf61e2000
+600   mmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0xffffa4555000
 600   faccessat(AT_FDCWD, "/etc/ld.so.preload", R_OK) = -1 ENOENT (No such file or directory)
 600   openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
 600   fstat(3, {st_mode=S_IFREG|0644, st_size=6936, ...}) = 0
-600   mmap(NULL, 6936, PROT_READ, MAP_PRIVATE, 3, 0) = 0xffffab515000
+600   mmap(NULL, 6936, PROT_READ, MAP_PRIVATE, 3, 0) = 0xffffa4553000
 600   close(3)                          = 0
 600   openat(AT_FDCWD, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
 600   read(3, "\177ELF\2\1\1\3\0\0\0\0\0\0\0\0\3\0\267\0\1\0\0\0\360\206\2\0\0\0\0\0"..., 832) = 832
 600   fstat(3, {st_mode=S_IFREG|0755, st_size=1722920, ...}) = 0
-600   mmap(NULL, 1892240, PROT_NONE, MAP_PRIVATE|MAP_ANONYMOUS|MAP_DENYWRITE, -1, 0) = 0xffffab313000
-600   mmap(0xffffab320000, 1826704, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0) = 0xffffab320000
-600   munmap(0xffffab313000, 53248)     = 0
-600   munmap(0xffffab4de000, 12176)     = 0
-600   mprotect(0xffffab4ba000, 77824, PROT_NONE) = 0
-600   mmap(0xffffab4cd000, 20480, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x19d000) = 0xffffab4cd000
-600   mmap(0xffffab4d2000, 49040, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0xffffab4d2000
+600   mmap(NULL, 1892240, PROT_NONE, MAP_PRIVATE|MAP_ANONYMOUS|MAP_DENYWRITE, -1, 0) = 0xffffa4351000
+600   mmap(0xffffa4360000, 1826704, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0) = 0xffffa4360000
+600   munmap(0xffffa4351000, 61440)     = 0
+600   munmap(0xffffa451e000, 3984)      = 0
+600   mprotect(0xffffa44fa000, 77824, PROT_NONE) = 0
+600   mmap(0xffffa450d000, 20480, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x19d000) = 0xffffa450d000
+600   mmap(0xffffa4512000, 49040, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0xffffa4512000
 600   close(3)                          = 0
-600   set_tid_address(0xffffab517fb0)   = 600
-600   set_robust_list(0xffffab517fc0, 24) = 0
-600   rseq(0xffffab518600, 0x20, 0, 0xd428bc00) = 0
-600   mprotect(0xffffab4cd000, 12288, PROT_READ) = 0
-600   mprotect(0xaaaaac11f000, 4096, PROT_READ) = 0
-600   mprotect(0xffffab51f000, 8192, PROT_READ) = 0
+600   set_tid_address(0xffffa4555fb0)   = 600
+600   set_robust_list(0xffffa4555fc0, 24) = 0
+600   rseq(0xffffa4556600, 0x20, 0, 0xd428bc00) = 0
+600   mprotect(0xffffa450d000, 12288, PROT_READ) = 0
+600   mprotect(0xaaaad34ef000, 4096, PROT_READ) = 0
+600   mprotect(0xffffa455d000, 8192, PROT_READ) = 0
 600   prlimit64(0, RLIMIT_STACK, NULL, {rlim_cur=8192*1024, rlim_max=RLIM64_INFINITY}) = 0
-600   munmap(0xffffab515000, 6936)      = 0
+600   munmap(0xffffa4553000, 6936)      = 0
 600   getpid()                          = 600
 600   fstat(1, {st_mode=S_IFIFO|0600, st_size=0, ...}) = 0
-600   getrandom("\x83\x0b\xf1\x01\x55\xdc\xfe\xb2", 8, GRND_NONBLOCK) = 8
-600   brk(NULL)                         = 0xaaaab0233000
-600   brk(0xaaaab0254000)               = 0xaaaab0254000
+600   getrandom("\xef\x5a\x6c\xbd\xed\xec\x1b\xc4", 8, GRND_NONBLOCK) = 8
+600   brk(NULL)                         = 0xaaaaf61e2000
+600   brk(0xaaaaf6203000)               = 0xaaaaf6203000
 600   fstat(0, {st_mode=S_IFIFO|0600, st_size=0, ...}) = 0
 600   read(0, "result.txt\n100 2 5\n", 4096) = 19
 600   rt_sigaction(SIGPIPE, {sa_handler=SIG_IGN, sa_mask=[PIPE], sa_flags=SA_RESTART}, {sa_handler=SIG_DFL, sa_mask=[], sa_flags=0}, 8) = 0
 600   pipe2([3, 4], 0)                  = 0
 600   pipe2([5, 6], 0)                  = 0
-600   clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0xffffab517fb0) = 601
+600   clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0xffffa4555fb0) = 601
 600   close(3 <unfinished ...>
-601   set_robust_list(0xffffab517fc0, 24 <unfinished ...>
+601   set_robust_list(0xffffa4555fc0, 24 <unfinished ...>
 600   <... close resumed>)              = 0
 601   <... set_robust_list resumed>)    = 0
 600   close(6 <unfinished ...>
@@ -56,51 +56,52 @@
 601   dup3(6, 1, 0)                     = 1
 601   close(3)                          = 0
 601   close(6)                          = 0
-601   execve("./child", ["child", "result.txt"], 0xffffc9c121c8 /* 8 vars */) = 0
-601   brk(NULL)                         = 0xaaaaf2756000
-601   mmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0xffff8b531000
+601   execve("./child", ["child", "result.txt"], 0xffffce9eded8 /* 8 vars */) = 0
+601   brk(NULL)                         = 0xaaaabfa9c000
+601   mmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0xffffb4bff000
 601   faccessat(AT_FDCWD, "/etc/ld.so.preload", R_OK) = -1 ENOENT (No such file or directory)
 601   openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
 601   fstat(3, {st_mode=S_IFREG|0644, st_size=6936, ...}) = 0
-601   mmap(NULL, 6936, PROT_READ, MAP_PRIVATE, 3, 0) = 0xffff8b52f000
+601   mmap(NULL, 6936, PROT_READ, MAP_PRIVATE, 3, 0) = 0xffffb4bfd000
 601   close(3)                          = 0
 601   openat(AT_FDCWD, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
 601   read(3, "\177ELF\2\1\1\3\0\0\0\0\0\0\0\0\3\0\267\0\1\0\0\0\360\206\2\0\0\0\0\0"..., 832) = 832
 601   fstat(3, {st_mode=S_IFREG|0755, st_size=1722920, ...}) = 0
-601   mmap(NULL, 1892240, PROT_NONE, MAP_PRIVATE|MAP_ANONYMOUS|MAP_DENYWRITE, -1, 0) = 0xffff8b32d000
-601   mmap(0xffff8b330000, 1826704, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0) = 0xffff8b330000
-601   munmap(0xffff8b32d000, 12288)     = 0
-601   munmap(0xffff8b4ee000, 53136)     = 0
-601   mprotect(0xffff8b4ca000, 77824, PROT_NONE) = 0
-601   mmap(0xffff8b4dd000, 20480, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x19d000) = 0xffff8b4dd000
-601   mmap(0xffff8b4e2000, 49040, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0xffff8b4e2000
+601   mmap(NULL, 1892240, PROT_NONE, MAP_PRIVATE|MAP_ANONYMOUS|MAP_DENYWRITE, -1, 0) = 0xffffb49fb000
+601   mmap(0xffffb4a00000, 1826704, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0) = 0xffffb4a00000
+601   munmap(0xffffb49fb000, 20480)     = 0
+601   munmap(0xffffb4bbe000, 44944)     = 0
+601   mprotect(0xffffb4b9a000, 77824, PROT_NONE) = 0
+601   mmap(0xffffb4bad000, 20480, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x19d000) = 0xffffb4bad000
+601   mmap(0xffffb4bb2000, 49040, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0xffffb4bb2000
 601   close(3)                          = 0
-601   set_tid_address(0xffff8b531fb0)   = 601
-601   set_robust_list(0xffff8b531fc0, 24) = 0
-601   rseq(0xffff8b532600, 0x20, 0, 0xd428bc00) = 0
-601   mprotect(0xffff8b4dd000, 12288, PROT_READ) = 0
-601   mprotect(0xaaaae701f000, 4096, PROT_READ) = 0
-601   mprotect(0xffff8b539000, 8192, PROT_READ) = 0
+601   set_tid_address(0xffffb4bfffb0)   = 601
+601   set_robust_list(0xffffb4bfffc0, 24) = 0
+601   rseq(0xffffb4c00600, 0x20, 0, 0xd428bc00) = 0
+601   mprotect(0xffffb4bad000, 12288, PROT_READ) = 0
+601   mprotect(0xaaaaafcbf000, 4096, PROT_READ) = 0
+601   mprotect(0xffffb4c07000, 8192, PROT_READ) = 0
 601   prlimit64(0, RLIMIT_STACK, NULL, {rlim_cur=8192*1024, rlim_max=RLIM64_INFINITY}) = 0
-601   munmap(0xffff8b52f000, 6936)      = 0
+601   munmap(0xffffb4bfd000, 6936)      = 0
 601   getpid()                          = 601
 601   write(2, "PID \321\200\320\265\320\261\321\221\320\275\320\272\320\260: 601\n", 24) = 24
 601   fstat(0, {st_mode=S_IFIFO|0600, st_size=0, ...}) = 0
-601   getrandom("\x75\x39\xc3\xd8\x4a\x80\xa0\x2b", 8, GRND_NONBLOCK) = 8
-601   brk(NULL)                         = 0xaaaaf2756000
-601   brk(0xaaaaf2777000)               = 0xaaaaf2777000
+601   getrandom("\x4b\xaf\x84\xeb\x9b\x86\xc6\x83", 8, GRND_NONBLOCK) = 8
+601   brk(NULL)                         = 0xaaaabfa9c000
+601   brk(0xaaaabfabd000)               = 0xaaaabfabd000
 601   read(0, "100 2 5\n", 4096)        = 8
 601   read(0, "", 4096)                 = 0
 601   openat(AT_FDCWD, "result.txt", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 3
 601   fstat(3, {st_mode=S_IFREG|0644, st_size=0, ...}) = 0
 601   write(3, "10\n", 3)               = 3
 601   close(3)                          = 0
-601   write(1, "0", 1)                  = 1
+601   write(1, "0", 1 <unfinished ...>
 600   <... read resumed>"0", 1)         = 1
-601   exit_group(0 <unfinished ...>
+601   <... write resumed>)              = 1
 600   close(5 <unfinished ...>
-601   <... exit_group resumed>)         = ?
+601   exit_group(0 <unfinished ...>
 600   <... close resumed>)              = 0
+601   <... exit_group resumed>)         = ?
 600   wait4(601,  <unfinished ...>
 601   +++ exited with 0 +++
 600   <... wait4 resumed>[{WIFEXITED(s) && WEXITSTATUS(s) == 0}], 0, NULL) = 601

@@ -1,58 +1,59 @@
-644   execve("./main", ["./main"], 0xfffffe6afe18 /* 8 vars */) = 0
-644   brk(NULL)                         = 0xaaaaeeab0000
-644   mmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0xffff964bb000
-644   faccessat(AT_FDCWD, "/etc/ld.so.preload", R_OK) = -1 ENOENT (No such file or directory)
-644   openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
-644   fstat(3, {st_mode=S_IFREG|0644, st_size=6936, ...}) = 0
-644   mmap(NULL, 6936, PROT_READ, MAP_PRIVATE, 3, 0) = 0xffff964b9000
-644   close(3)                          = 0
-644   openat(AT_FDCWD, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
-644   read(3, "\177ELF\2\1\1\3\0\0\0\0\0\0\0\0\3\0\267\0\1\0\0\0\360\206\2\0\0\0\0\0"..., 832) = 832
-644   fstat(3, {st_mode=S_IFREG|0755, st_size=1722920, ...}) = 0
-644   mmap(NULL, 1892240, PROT_NONE, MAP_PRIVATE|MAP_ANONYMOUS|MAP_DENYWRITE, -1, 0) = 0xffff962b7000
-644   mmap(0xffff962c0000, 1826704, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0) = 0xffff962c0000
-644   munmap(0xffff962b7000, 36864)     = 0
-644   munmap(0xffff9647e000, 28560)     = 0
-644   mprotect(0xffff9645a000, 77824, PROT_NONE) = 0
-644   mmap(0xffff9646d000, 20480, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x19d000) = 0xffff9646d000
-644   mmap(0xffff96472000, 49040, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0xffff96472000
-644   close(3)                          = 0
-644   set_tid_address(0xffff964bbfd0)   = 644
-644   set_robust_list(0xffff964bbfe0, 24) = 0
-644   rseq(0xffff964bc620, 0x20, 0, 0xd428bc00) = 0
-644   mprotect(0xffff9646d000, 12288, PROT_READ) = 0
-644   mprotect(0xaaaac12ff000, 4096, PROT_READ) = 0
-644   mprotect(0xffff964c3000, 8192, PROT_READ) = 0
-644   prlimit64(0, RLIMIT_STACK, NULL, {rlim_cur=8192*1024, rlim_max=RLIM64_INFINITY}) = 0
-644   munmap(0xffff964b9000, 6936)      = 0
+643   execve("./main", ["./main"], 0xfffffa2b3988 /* 8 vars */) = 0
+643   brk(NULL)                         = 0xaaaad3bdf000
+643   mmap(NULL, 8192, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = 0xffff943f9000
+643   faccessat(AT_FDCWD, "/etc/ld.so.preload", R_OK) = -1 ENOENT (No such file or directory)
+643   openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
+643   fstat(3, {st_mode=S_IFREG|0644, st_size=6936, ...}) = 0
+643   mmap(NULL, 6936, PROT_READ, MAP_PRIVATE, 3, 0) = 0xffff943f7000
+643   close(3)                          = 0
+643   openat(AT_FDCWD, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
+643   read(3, "\177ELF\2\1\1\3\0\0\0\0\0\0\0\0\3\0\267\0\1\0\0\0\360\206\2\0\0\0\0\0"..., 832) = 832
+643   fstat(3, {st_mode=S_IFREG|0755, st_size=1722920, ...}) = 0
+643   mmap(NULL, 1892240, PROT_NONE, MAP_PRIVATE|MAP_ANONYMOUS|MAP_DENYWRITE, -1, 0) = 0xffff941f5000
+643   mmap(0xffff94200000, 1826704, PROT_READ|PROT_EXEC, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0) = 0xffff94200000
+643   munmap(0xffff941f5000, 45056)     = 0
+643   munmap(0xffff943be000, 20368)     = 0
+643   mprotect(0xffff9439a000, 77824, PROT_NONE) = 0
+643   mmap(0xffff943ad000, 20480, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_DENYWRITE, 3, 0x19d000) = 0xffff943ad000
+643   mmap(0xffff943b2000, 49040, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) = 0xffff943b2000
+643   close(3)                          = 0
+643   set_tid_address(0xffff943f9fd0)   = 643
+643   set_robust_list(0xffff943f9fe0, 24) = 0
+643   rseq(0xffff943fa620, 0x20, 0, 0xd428bc00) = 0
+643   mprotect(0xffff943ad000, 12288, PROT_READ) = 0
+643   mprotect(0xaaaab6fdf000, 4096, PROT_READ) = 0
+643   mprotect(0xffff94401000, 8192, PROT_READ) = 0
+643   prlimit64(0, RLIMIT_STACK, NULL, {rlim_cur=8192*1024, rlim_max=RLIM64_INFINITY}) = 0
+643   munmap(0xffff943f7000, 6936)      = 0
+643   getpid()                          = 643
+643   fstat(1, {st_mode=S_IFIFO|0600, st_size=0, ...}) = 0
+643   getrandom("\x97\xb7\xfc\xcd\x2a\xc0\x97\xe6", 8, GRND_NONBLOCK) = 8
+643   brk(NULL)                         = 0xaaaad3bdf000
+643   brk(0xaaaad3c00000)               = 0xaaaad3c00000
+643   fstat(0, {st_mode=S_IFIFO|0600, st_size=0, ...}) = 0
+643   read(0, "result.txt\n20 2 5\n", 4096) = 18
+643   openat(AT_FDCWD, "/tmp", O_RDWR|O_EXCL|O_TMPFILE, 0600) = 3
+643   fcntl(3, F_GETFL)                 = 0x424002 (flags O_RDWR|O_LARGEFILE|O_TMPFILE)
+643   ftruncate(3, 7)                   = 0
+643   mmap(NULL, 7, PROT_READ|PROT_WRITE, MAP_SHARED, 3, 0) = 0xffff943f8000
+643   write(1, "PID \321\200\320\276\320\264\320\270\321\202\320\265\320\273\321\217: 643\n\320\222\320\262\320\265"..., 87) = 87
+643   clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0xffff943f9fd0) = 644
+644   set_robust_list(0xffff943f9fe0, 24 <unfinished ...>
+643   wait4(644,  <unfinished ...>
+644   <... set_robust_list resumed>)    = 0
 644   getpid()                          = 644
-644   fstat(1, {st_mode=S_IFIFO|0600, st_size=0, ...}) = 0
-644   getrandom("\x64\x23\x31\x59\x55\xce\x8a\xa3", 8, GRND_NONBLOCK) = 8
-644   brk(NULL)                         = 0xaaaaeeab0000
-644   brk(0xaaaaeead1000)               = 0xaaaaeead1000
-644   fstat(0, {st_mode=S_IFIFO|0600, st_size=0, ...}) = 0
-644   read(0, "result.txt\n20 2 5\n", 4096) = 18
-644   openat(AT_FDCWD, "/tmp", O_RDWR|O_EXCL|O_TMPFILE, 0600) = 3
-644   fcntl(3, F_GETFL)                 = 0x424002 (flags O_RDWR|O_LARGEFILE|O_TMPFILE)
-644   ftruncate(3, 7)                   = 0
-644   mmap(NULL, 7, PROT_READ|PROT_WRITE, MAP_SHARED, 3, 0) = 0xffff964ba000
-644   write(1, "PID \321\200\320\276\320\264\320\270\321\202\320\265\320\273\321\217: 644\n\320\222\320\262\320\265"..., 87) = 87
-644   clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0xffff964bbfd0) = 645
-644   wait4(645,  <unfinished ...>
-645   set_robust_list(0xffff964bbfe0, 24) = 0
-645   getpid()                          = 645
-645   write(2, "PID \321\200\320\265\320\261\321\221\320\275\320\272\320\260: 645\n", 24) = 24
-645   openat(AT_FDCWD, "result.txt", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 4
-645   fstat(4, {st_mode=S_IFREG|0644, st_size=0, ...}) = 0
-645   write(4, "2\n", 2)                = 2
-645   close(4)                          = 0
-645   munmap(0xffff964ba000, 7)         = 0
-645   close(3)                          = 0
-645   exit_group(0)                     = ?
-645   +++ exited with 0 +++
-644   <... wait4 resumed>[{WIFEXITED(s) && WEXITSTATUS(s) == 0}], 0, NULL) = 645
-644   --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=645, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
-644   munmap(0xffff964ba000, 7)         = 0
+644   write(2, "PID \321\200\320\265\320\261\321\221\320\275\320\272\320\260: 644\n", 24) = 24
+644   openat(AT_FDCWD, "result.txt", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 4
+644   fstat(4, {st_mode=S_IFREG|0644, st_size=0, ...}) = 0
+644   write(4, "2\n", 2)                = 2
+644   close(4)                          = 0
+644   munmap(0xffff943f8000, 7)         = 0
 644   close(3)                          = 0
 644   exit_group(0)                     = ?
 644   +++ exited with 0 +++
+643   <... wait4 resumed>[{WIFEXITED(s) && WEXITSTATUS(s) == 0}], 0, NULL) = 644
+643   --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=644, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---
+643   munmap(0xffff943f8000, 7)         = 0
+643   close(3)                          = 0
+643   exit_group(0)                     = ?
+643   +++ exited with 0 +++
