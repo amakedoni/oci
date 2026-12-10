@@ -9,7 +9,6 @@ float Derivative(float A, float deltaX)
 
 char *translation(long x)
 {
-    // Считаем количество цифр.
     long n = x;
     int length = 1;
 
@@ -30,7 +29,6 @@ char *translation(long x)
     if (result == NULL)
         return NULL;
 
-    // Записываем цифры справа налево.
     result[length] = '\0';
 
     if (start == 1)

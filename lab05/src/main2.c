@@ -10,7 +10,6 @@ int main(void)
     int status = 0;
     int command;
 
-    // При каждом переключении загружаем нужную библиотеку.
     while (1) {
         const char *path = "./lib1.so";
 
@@ -24,7 +23,6 @@ int main(void)
             return 1;
         }
 
-        // Получаем адреса функций.
         dlerror();
 
         float (*Derivative)(float, float) =
@@ -47,7 +45,6 @@ int main(void)
             status = 1;
         }
 
-        // Выполняем команды до переключения или конца ввода.
         int input = EOF;
 
         while (status == 0) {
@@ -97,7 +94,6 @@ int main(void)
             }
         }
 
-        // Закрываем библиотеку перед выходом или переключением.
         if (dlclose(handle) != 0) {
             fprintf(stderr, "%s\n", dlerror());
             return 1;
