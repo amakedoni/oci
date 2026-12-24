@@ -12,7 +12,6 @@ int main(void) {
     printf("PID родителя: %d\n", (int)getpid());
     printf("Введите имя файла:\n");
 
-    // Ввод имени файла
     ssize_t length = getline(&filename, &filename_size, stdin);
 
     if (length == -1) {
@@ -21,20 +20,17 @@ int main(void) {
         return 1;
     }
 
-    // Удаление переноса строки
     if (filename[length - 1] == '\n') {
         filename[length - 1] = '\0';
         length--;
     }
 
-    // Проверка длины имени файла
     if (length == 0 || length > 255) {
         fprintf(stderr, "Недопустимая длина имени файла\n");
         free(filename);
         return 1;
     }
 
-    // Ввод одной строки чисел
     char *line = NULL;
     size_t line_size = 0;
 
@@ -49,7 +45,6 @@ int main(void) {
         return 1;
     }
 
-    // Игнорирование SIGPIPE
     if (signal(SIGPIPE, SIG_IGN) == SIG_ERR) {
         perror("Ошибка signal");
         free(filename);
@@ -57,7 +52,6 @@ int main(void) {
         return 1;
     }
 
-    // Создание каналов
 		int p1[2], p2[2];
 
 		if (pipe(p1) == -1) {
@@ -78,7 +72,6 @@ int main(void) {
 			return 1;
 		}
 
-		// Создание дочернего процесса
 		pid_t pid = fork();
 
 		if (pid == -1) {
@@ -94,7 +87,6 @@ int main(void) {
 			return 1;
 		}
 
-    // Настройка дочернего процесса
     if (pid == 0) {
         if (close(p1[1]) == -1 || close(p2[0]) == -1 ||
             dup2(p1[0], STDIN_FILENO) == -1 ||
@@ -112,7 +104,6 @@ int main(void) {
 
     free(filename);
 
-    // Закрытие ненужных концов каналов
     int error = 0;
 
     if (close(p1[0]) == -1) {
@@ -125,7 +116,6 @@ int main(void) {
         error = 1;
     }
 
-    // Передача строки ребёнку
     ssize_t sent = 0;
 
     while (error == 0 && sent < count) {
@@ -134,24 +124,25 @@ int main(void) {
         if (n == -1 && errno == EINTR)
             continue;
 
-        if (n <= 0) {
+        if (n < 0) {
+          if (errno == EPIPE)
+            fprintf(stderr, "Канал закрыт для чтения\n");
+          else
             perror("Ошибка write");
-            error = 1;
-            break;
-        }
 
+          error = 1;
+          break;
+				}
         sent += n;
     }
 
     free(line);
 
-    // Закрытие первого канала
     if (close(p1[1]) == -1) {
         perror("Ошибка close");
         error = 1;
     }
 
-    // Получение ответа ребёнка
     char answer;
     ssize_t n;
 
@@ -176,7 +167,6 @@ int main(void) {
         error = 1;
     }
 
-    // Ожидание завершения ребёнка
     int status;
     pid_t finished;
 

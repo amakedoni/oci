@@ -3,7 +3,6 @@
 #include <errno.h>
 
 int main(int argc, char *argv[]) {
-    // Проверка аргументов
     if (argc != 2) {
         fprintf(stderr, "Не указано имя файла\n");
         return 1;
@@ -11,7 +10,6 @@ int main(int argc, char *argv[]) {
 
     fprintf(stderr, "PID ребёнка: %d\n", (int)getpid());
 
-    // Чтение первого числа
     float result, number;
 
     if (fscanf(stdin, "%f", &result) != 1) {
@@ -19,7 +17,6 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    // Последовательное деление
     char answer = '0';
     int scanned;
 
@@ -31,13 +28,11 @@ int main(int argc, char *argv[]) {
             result = result / number;
     }
 
-    // Проверка ошибок чтения
     if (scanned != EOF || ferror(stdin) != 0) {
         fprintf(stderr, "Ошибка чтения чисел\n");
         return 1;
     }
 
-    // Открытие выходного файла
     FILE *file = fopen(argv[1], "w");
 
     if (file == NULL) {
@@ -45,7 +40,6 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    // Запись результата
     int error = 0;
 
     if (answer == '0' && fprintf(file, "%g\n", result) < 0) {
@@ -61,7 +55,6 @@ int main(int argc, char *argv[]) {
     if (error != 0)
         return 1;
 
-    // Отправка ответа родителю
     ssize_t n;
 
     do {

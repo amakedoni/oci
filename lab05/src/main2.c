@@ -3,12 +3,24 @@
 #include <stdlib.h>
 #include <math.h>
 #include <dlfcn.h>
+#include <unistd.h>
 
 int main(void)
 {
+    const int interactive = isatty(STDIN_FILENO) && isatty(STDOUT_FILENO);
     int library = 1;
     int status = 0;
     int command;
+
+    if (interactive) {
+        printf("Сейчас выбрана библиотека %d. Введите команду и аргументы через пробел.\n"
+               "  0 — переключить библиотеку\n"
+               "  1 A deltaX — производная cos(x) в точке A с шагом deltaX (пример 1 1 0.1)\n"
+               "  2 X — перевод целого X из десятичной системы (пример 2 10)\n"
+               "        Библиотека 1 переводит в двоичную, библиотека 2 — в троичную.\n"
+               "  Ctrl+D — выход\n",
+               library);
+    }
 
     while (1) {
         const char *path = "./lib1.so";
@@ -48,6 +60,11 @@ int main(void)
         int input = EOF;
 
         while (status == 0) {
+            if (interactive) {
+                printf("> ");
+                fflush(stdout);
+            }
+
             input = scanf("%d", &command);
 
             if (input != 1 || command == 0)

@@ -12,7 +12,6 @@ int main(void) {
     int error = 1;
     pid_t pid = -1;
 
-    // Ввод имени файла
     printf("PID родителя: %d\nВведите имя файла:\n", (int)getpid());
     ssize_t length = getline(&filename, &filename_size, stdin);
 
@@ -31,7 +30,6 @@ int main(void) {
         goto cleanup;
     }
 
-    // Ввод строки чисел
     printf("Введите числа:\n");
     ssize_t count = getline(&line, &line_size, stdin);
 
@@ -40,7 +38,6 @@ int main(void) {
         goto cleanup;
     }
 
-    // Создание и отображение временного файла
     FILE *temp = tmpfile();
     if (temp == NULL) {
         perror("Ошибка tmpfile");
@@ -71,7 +68,6 @@ int main(void) {
         goto unmap;
     }
 
-    // Создание дочернего процесса
     pid = fork();
     if (pid == -1) {
         perror("Ошибка fork");
@@ -87,7 +83,6 @@ int main(void) {
             goto unmap;
         }
 
-        // Чтение первого числа
         float result, number;
         int scanned;
 
@@ -96,7 +91,6 @@ int main(void) {
             goto close_input;
         }
 
-        // Последовательное деление
         while ((scanned = fscanf(input, "%f", &number)) == 1) {
             if (number == 0) {
                 memory[0] = '1';
@@ -107,20 +101,17 @@ int main(void) {
             result = result / number;
         }
 
-        // Проверка ошибок чтения
         if (scanned != EOF || ferror(input) != 0) {
             fprintf(stderr, "Ошибка чтения чисел\n");
             goto close_input;
         }
 
-        // Открытие выходного файла
         FILE *file = fopen(filename, "w");
         if (file == NULL) {
             perror("Ошибка fopen");
             goto close_input;
         }
 
-        // Запись результата
         error = 0;
 
         if (fprintf(file, "%g\n", result) < 0) {
@@ -142,7 +133,6 @@ int main(void) {
         }
 
     } else {
-        // Ожидание ребёнка и получение ответа
         int status;
         pid_t finished;
 

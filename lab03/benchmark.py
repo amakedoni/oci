@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the lab 3 benchmark on an Apple M4 Mac and save a new JSON file.
+"""Run two native Apple M4 benchmark series and save a new JSON file.
 
 Usage: python3 lab03/benchmark.py /tmp/lab03-results.json
 """
@@ -13,17 +13,18 @@ import platform
 import random
 import re
 import shutil
-from statistics import mean, stdev
+from statistics import mean, median, stdev
 import subprocess
 from tempfile import TemporaryDirectory
 
 
 SIZES = (10_000, 100_000, 1_000_000)
-THREADS = range(1, 11)
+THREADS = (1, 2, 4, 6, 8, 10, 12, 16, 20)
 CLUSTERS = 16
 DATA_SEED = 19
 ORDER_SEED = 19
-REPETITIONS = 7
+SERIES_COUNT = 2
+MEASUREMENTS_PER_SERIES = 5
 CFLAGS = "-std=gnu11 -Wall -pthread -O2"
 SOURCE_FILES = ("parent.c", "child.c", "Makefile")
 CENTER_LINE = re.compile(
@@ -123,33 +124,44 @@ def measure(build_dir, result):
         write_dataset(path, size)
     result["datasets"] = {str(size): {"sha256": sha256(path)} for size, path in datasets.items()}
 
-    configurations = [(size, threads) for size in SIZES for threads in THREADS]
-    random.Random(ORDER_SEED).shuffle(configurations)
-    result["started_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
-    for order, (size, threads) in enumerate(configurations, start=1):
-        elapsed_times = []
-        dataset_info = result["datasets"][str(size)]
-        for _ in range(1 + REPETITIONS):
-            elapsed, centers = run_lab(binary, datasets[size], threads)
-            if centers != dataset_info.setdefault("centers", centers):
-                raise RuntimeError(f"N={size}, p={threads}: cluster centers differ between runs")
-            elapsed_times.append(elapsed)
-
-        warmup, *measured = elapsed_times
-        timings_ns = [int(value.replace(".", "")) for value in measured]
-        result["configurations"].append({
-            "order": order,
+    configurations = {
+        (size, threads): {
             "points": size,
             "threads": threads,
-            "warmup_seconds": warmup,
-            "measurements_seconds": measured,
+            "warmups_seconds": [],
+            "measurements_seconds": [],
+        }
+        for size in SIZES for threads in THREADS
+    }
+    order_rng = random.Random(ORDER_SEED)
+    result["configuration_orders"] = []
+    result["started_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
+    for series in range(1, SERIES_COUNT + 1):
+        order = list(configurations)
+        order_rng.shuffle(order)
+        result["configuration_orders"].append(order)
+        print(f"Series {series}/{SERIES_COUNT}: {len(order)} configurations", flush=True)
+        for size, threads in order:
+            row = configurations[(size, threads)]
+            dataset_info = result["datasets"][str(size)]
+            for run in range(1 + MEASUREMENTS_PER_SERIES):
+                elapsed, centers = run_lab(binary, datasets[size], threads)
+                if centers != dataset_info.setdefault("centers", centers):
+                    raise RuntimeError(f"N={size}, p={threads}: cluster centers differ between runs")
+                field = "warmups_seconds" if run == 0 else "measurements_seconds"
+                row[field].append(elapsed)
+    result["finished_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
+
+    for row in configurations.values():
+        timings_ns = [int(value.replace(".", "")) for value in row["measurements_seconds"]]
+        row.update({
             "mean_ms": mean(timings_ns) / 1_000_000,
+            "median_ms": median(timings_ns) / 1_000_000,
             "min_ms": min(timings_ns) / 1_000_000,
             "max_ms": max(timings_ns) / 1_000_000,
             "sample_stdev_ms": stdev(timings_ns) / 1_000_000,
         })
-        print(f"{order:2}/{len(configurations)}: N={size:>7}, p={threads:2}", flush=True)
-    result["finished_at"] = datetime.now().astimezone().isoformat(timespec="seconds")
+    result["configurations"] = list(configurations.values())
 
 
 def main():
@@ -167,9 +179,9 @@ def main():
         "clusters": CLUSTERS,
         "dataset_seed": DATA_SEED,
         "configuration_order_seed": ORDER_SEED,
-        "warmups_per_configuration": 1,
-        "measurements_per_configuration": REPETITIONS,
-        "configurations": [],
+        "series_count": SERIES_COUNT,
+        "warmups_per_configuration": SERIES_COUNT,
+        "measurements_per_configuration": SERIES_COUNT * MEASUREMENTS_PER_SERIES,
     }
     with TemporaryDirectory(prefix="lab03-benchmark-") as temporary:
         measure(Path(temporary), result)

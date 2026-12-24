@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -std=gnu11 -Wall -Wextra -pthread -O2
+CFLAGS = -std=gnu11 -Wall -pthread 
 
 all:
 	$(CC) $(CFLAGS) parent.c child.c -o lab3

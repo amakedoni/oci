@@ -2,15 +2,31 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include <unistd.h>
 
 float Derivative(float A, float deltaX);
 char *translation(long x);
 
 int main(void)
 {
+    const int interactive = isatty(STDIN_FILENO) && isatty(STDOUT_FILENO);
     int command;
 
-    while (scanf("%d", &command) == 1) {
+    if (interactive) {
+        printf("Введите команду и аргументы через пробел.\n"
+               "  1 A deltaX — производная cos(x) в точке A с шагом deltaX (пример 1 1 0.1)\n"
+               "  2 X — перевод целого X из десятичной системы в двоичную (пример 2 10)\n"
+               "  Ctrl+D — выход\n");
+    }
+
+    while (1) {
+        if (interactive) {
+            printf("> ");
+            fflush(stdout);
+        }
+
+        if (scanf("%d", &command) != 1)
+            break;
 
         if (command == 1) {
             float A, deltaX;
