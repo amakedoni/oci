@@ -1,6 +1,6 @@
 # Лабораторная работа № 1
 
-Профиль системных вызовов Info-ZIP при создании архива и добавлении файла в существующий архив.
+Профиль системных вызовов `cat` при выводе содержимого одного и двух файлов.
 
 ## Запуск в Docker
 
@@ -10,35 +10,30 @@
 docker run --rm -i -v "$PWD/lab01/src:/out" ubuntu:24.04 bash -s <<'BASH'
 set -euo pipefail
 apt-get update -qq
-apt-get install -y --no-install-recommends strace zip unzip
+apt-get install -y --no-install-recommends strace
 export LC_ALL=C
 cd "$(mktemp -d)"
 
-for _ in 1 2 3 4 5 6 7 8; do
-    printf '%s\n' 'A file for the strace lab.'
-done > input.txt
-printf '%s\n' 'A second test file.' > note.txt
+printf 'First line\n' > first.txt
+printf 'Second line\n' > second.txt
 
-{
-    strace -f -y -s 256 -o zip-create.log zip sample.zip input.txt
-    strace -f -y -s 256 -o zip-update.log zip sample.zip note.txt
-    unzip -t sample.zip
-    unzip -p sample.zip input.txt | cmp input.txt -
-    unzip -p sample.zip note.txt | cmp note.txt -
-} > results.txt
-cat results.txt
-cat zip-create.log zip-update.log > /out/strace.log
+printf '%s\n' 'cat first.txt'
+strace -y -o cat-one.log cat first.txt
+printf '\n%s\n' 'cat first.txt second.txt'
+strace -y -o cat-two.log cat first.txt second.txt
+
+cat cat-one.log cat-two.log > /out/strace.log
 BASH
 ```
 
-После проверки архива оба запуска сохраняются подряд в `lab01/src/strace.log`. Повторный запуск перезаписывает этот журнал.
+Оба запуска сохраняются подряд в `lab01/src/strace.log`. Повторный запуск перезаписывает этот журнал.
 
 ## Материалы
 
 - [Отчёт](report/report.docx)
-- [Трассировка zip](src/strace.log)
+- [Трассировка cat](src/strace.log)
 
 ## Что показать на защите
 
-1. При создании архива `read` прочитал 216 байт из `input.txt`. Успешный `renameat` дал временному файлу имя `sample.zip`.
-2. При обновлении `zip` прочитал старый `sample.zip` и новый `note.txt`. После записи временного архива `unlinkat` удалил старое имя, а `renameat` присвоил его новому файлу.
+1. При `cat first.txt` вызов `openat` открывает файл, `read` читает его содержимое, а `write(1, ...)` передаёт данные в стандартный вывод.
+2. При `cat first.txt second.txt` те же вызовы выполняются для второго файла. Строки выводятся в порядке указания файлов.
